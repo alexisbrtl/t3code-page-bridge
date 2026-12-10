@@ -38,28 +38,6 @@ async function refreshAllTabs() {
   for (const tab of await chrome.tabs.query({})) updateButton(tab.id, tab.url);
 }
 
-// --- Icône dessinée à la volée ------------------------------------------------
-
-function drawIcon(size) {
-  const c = new OffscreenCanvas(size, size);
-  const g = c.getContext("2d");
-  const r = size * 0.22;
-  g.fillStyle = "#111";
-  g.beginPath();
-  g.roundRect(0, 0, size, size, r);
-  g.fill();
-  g.fillStyle = "#fff";
-  g.font = `bold ${Math.round(size * 0.5)}px system-ui, sans-serif`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText("T3", size / 2, size / 2 + size * 0.03);
-  return g.getImageData(0, 0, size, size);
-}
-
-function setIcon() {
-  chrome.action.setIcon({ imageData: { 16: drawIcon(16), 32: drawIcon(32) } });
-}
-
 // --- Envoi vers T3 Code -------------------------------------------------------
 
 // Texte de la page (ou de la sélection). null si l'injection est impossible
@@ -116,11 +94,9 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Envoyer cette page à T3 Code",
     contexts: ["page"],
   });
-  setIcon();
   refreshAllTabs();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  setIcon();
   refreshAllTabs();
 });

@@ -1,8 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Envoyer à T3 Code",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "TLDR d'une page ou d'une vidéo, guide de review d'une PR/MR : en un clic dans T3 Code.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "tabs",
     "activeTab",
@@ -18,7 +24,11 @@
     "type": "module"
   },
   "action": {
-    "default_title": "Envoyer à T3 Code"
+    "default_title": "Envoyer à T3 Code",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
