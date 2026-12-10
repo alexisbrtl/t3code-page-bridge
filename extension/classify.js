@@ -63,10 +63,11 @@ export function classify(rawUrl) {
   return "tldr";
 }
 
+// Apparence de la touche affichée dans la page, selon le mode.
 export const MODES = {
-  tldr: { badge: "TLDR", color: "#3b5bdb", title: "TLDR : résumer cette page avec T3 Code" },
-  video: { badge: "TLDR", color: "#c92a2a", title: "TLDR : résumer cette vidéo avec T3 Code" },
-  review: { badge: "REV", color: "#2b8a3e", title: "Review : guide de review de cette PR avec T3 Code" },
+  tldr: { label: "TLDR", accent: "#4c6ef5", icon: "squeeze", title: "Résumer cette page avec T3 Code" },
+  video: { label: "TLDR", accent: "#e03131", icon: "squeeze", title: "Résumer cette vidéo avec T3 Code" },
+  review: { label: "Review", accent: "#2f9e44", icon: "review", title: "Guide de review de cette PR avec T3 Code" },
 };
 
 export const DEFAULT_PROMPTS = {

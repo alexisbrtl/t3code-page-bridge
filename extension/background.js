@@ -9,34 +9,78 @@ const DEFAULTS = {
   provider: "",
   model: "",
   includeContent: true,
+  showKey: true, // touche affichée dans les pages
+  hiddenSites: [], // hôtes où la touche est masquée
 };
+const COMMAND = "send-page";
 
-// --- Bouton : badge et infobulle selon la page --------------------------------
-
-function updateButton(tabId, url) {
-  const mode = classify(url);
-  if (!mode) {
-    chrome.action.setBadgeText({ tabId, text: "" });
-    chrome.action.setTitle({ tabId, title: "Page non prise en charge" });
-    chrome.action.disable(tabId);
-    return;
+const isWeb = (url) => /^https?:/.test(url || "");
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
   }
-  const { badge, color, title } = MODES[mode];
-  chrome.action.enable(tabId);
-  chrome.action.setBadgeText({ tabId, text: badge });
-  chrome.action.setBadgeBackgroundColor({ tabId, color });
-  chrome.action.setBadgeTextColor?.({ tabId, color: "#ffffff" });
-  chrome.action.setTitle({ tabId, title });
+};
+const getOptions = () => chrome.storage.sync.get(DEFAULTS);
+
+// --- Raccourci clavier --------------------------------------------------------
+
+// Chrome renvoie déjà « ⌥⇧S » sur macOS ; Firefox renvoie « Alt+Shift+S ».
+function formatShortcut(s) {
+  if (!s || !s.includes("+") || !/Mac/i.test(navigator.userAgent)) return s || "";
+  const mac = { Alt: "⌥", Shift: "⇧", Ctrl: "⌃", MacCtrl: "⌃", Command: "⌘" };
+  return s.split("+").map((k) => mac[k] ?? k).join("");
 }
 
-chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
-  // change.url couvre aussi les navigations SPA (pushState) de GitHub/GitLab.
-  if (change.url || change.status === "complete") updateButton(tabId, tab.url);
-});
+async function getShortcut() {
+  const cmds = await chrome.commands.getAll();
+  return formatShortcut(cmds.find((c) => c.name === COMMAND)?.shortcut);
+}
+
+// --- État de la touche dans la page ------------------------------------------
+
+async function stateFor(url, opts, shortcut) {
+  const mode = classify(url);
+  if (!mode) return { visible: false };
+  opts ??= await getOptions();
+  shortcut ??= await getShortcut();
+  const visible = opts.showKey && !opts.hiddenSites.includes(hostOf(url));
+  return { visible, mode, ...MODES[mode], shortcut };
+}
+
+function updateToolbar(tab, mode = classify(tab.url)) {
+  if (mode) {
+    chrome.action.enable(tab.id);
+    chrome.action.setTitle({ tabId: tab.id, title: MODES[mode].title });
+  } else {
+    chrome.action.disable(tab.id);
+    chrome.action.setTitle({ tabId: tab.id, title: "Page non prise en charge" });
+  }
+}
+
+async function pushState(tab, opts, shortcut) {
+  updateToolbar(tab);
+  if (!isWeb(tab.url)) return;
+  const state = await stateFor(tab.url, opts, shortcut);
+  // Pas d'erreur si la page n'a pas (encore) le content script.
+  chrome.tabs.sendMessage(tab.id, { type: "t3:state", state }).catch(() => {});
+}
 
 async function refreshAllTabs() {
-  for (const tab of await chrome.tabs.query({})) updateButton(tab.id, tab.url);
+  const [opts, shortcut, tabs] = await Promise.all([getOptions(), getShortcut(), chrome.tabs.query({})]);
+  for (const tab of tabs) pushState(tab, opts, shortcut);
 }
+
+chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
+  // change.url couvre aussi les navigations SPA (pushState) de GitHub/GitLab.
+  if (change.url) pushState(tab);
+  else if (change.status === "complete") updateToolbar(tab);
+});
+
+chrome.storage.onChanged.addListener((_, area) => {
+  if (area === "sync") refreshAllTabs();
+});
 
 // --- Envoi vers T3 Code -------------------------------------------------------
 
@@ -52,10 +96,11 @@ async function readPage(tabId) {
   }
 }
 
+// Renvoie true si le lien a été passé au navigateur.
 async function sendPage(tab) {
   const mode = classify(tab?.url);
-  if (!mode) return;
-  const opts = await chrome.storage.sync.get(DEFAULTS);
+  if (!mode) return false;
+  const opts = await getOptions();
   const template = opts.prompts?.[mode] || DEFAULT_PROMPTS[mode];
 
   // Le contenu n'est utile que pour un TLDR de page : la vidéo passe par yt-dlp,
@@ -73,30 +118,71 @@ async function sendPage(tab) {
   // Le navigateur passe le lien à T3 Code sans quitter la page courante.
   try {
     await chrome.tabs.update(tab.id, { url: link.toString() });
+    return true;
   } catch (e) {
     // Repli si le navigateur refuse de naviguer l'onglet vers un protocole externe.
     console.warn("tabs.update a échoué, ouverture dans un nouvel onglet", e);
-    await chrome.tabs.create({ url: link.toString(), active: false });
+    try {
+      await chrome.tabs.create({ url: link.toString(), active: false });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
-chrome.action.onClicked.addListener(sendPage);
+// Envoi déclenché hors de la touche (icône, raccourci, menu) : la touche joue l'animation.
+async function trigger(tab) {
+  if (!tab) return;
+  const ok = await sendPage(tab);
+  chrome.tabs.sendMessage(tab.id, { type: "t3:sent", ok }).catch(() => {});
+}
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === "send-to-t3") sendPage(tab);
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  const tab = sender.tab;
+  if (!tab) return;
+  if (msg?.type === "t3:getState") {
+    stateFor(tab.url).then(sendResponse);
+    return true; // réponse asynchrone
+  }
+  if (msg?.type === "t3:send") {
+    sendPage(tab).then((ok) => sendResponse({ ok }));
+    return true;
+  }
+});
+
+chrome.action.onClicked.addListener(trigger);
+
+chrome.commands.onCommand.addListener(async (command, tab) => {
+  if (command !== COMMAND) return;
+  tab ??= (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  trigger(tab);
+});
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === "send-to-t3") return trigger(tab);
+  if (info.menuItemId === "toggle-site") {
+    const host = hostOf(tab?.url);
+    if (!host) return;
+    const { hiddenSites } = await getOptions();
+    const next = hiddenSites.includes(host) ? hiddenSites.filter((h) => h !== host) : [...hiddenSites, host];
+    await chrome.storage.sync.set({ hiddenSites: next }); // storage.onChanged rafraîchit les onglets
+  }
 });
 
 // --- Initialisation -----------------------------------------------------------
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: "send-to-t3",
-    title: "Envoyer cette page à T3 Code",
-    contexts: ["page"],
+chrome.runtime.onInstalled.addListener(async () => {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "send-to-t3", title: "Envoyer cette page à T3 Code", contexts: ["page"] });
+    chrome.contextMenus.create({ id: "toggle-site", title: "Masquer / afficher la touche sur ce site", contexts: ["action"] });
   });
+
+  // Les onglets déjà ouverts n'ont pas le content script : on l'injecte.
+  for (const tab of await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] })) {
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/key.js"] }).catch(() => {});
+  }
   refreshAllTabs();
 });
 
-chrome.runtime.onStartup.addListener(() => {
-  refreshAllTabs();
-});
+chrome.runtime.onStartup.addListener(refreshAllTabs);

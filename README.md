@@ -1,14 +1,24 @@
 # T3 Code Page Bridge
 
-Extension navigateur (Manifest V3, Chromium et Firefox) qui envoie la page courante à [T3 Code](https://github.com/pingdotgg/t3code) en un clic, avec un prompt adapté au type de page :
+Extension navigateur (Manifest V3, Chromium et Firefox) qui envoie la page courante à [T3 Code](https://github.com/pingdotgg/t3code) en un clic, avec un prompt adapté au type de page.
 
-| Page | Badge | Prompt par défaut |
+Une petite touche s'affiche en bas à droite des pages ; un clic (ou le raccourci `Alt+Shift+S`, `⌥⇧S` sur macOS) ouvre un thread T3 Code :
+
+| Page | Touche | Prompt par défaut |
 |---|---|---|
 | Page web quelconque | `TLDR` (bleu) | Résumé de la page, avec son texte (ou la sélection) joint au prompt |
 | Vidéo sur un site supporté par yt-dlp | `TLDR` (rouge) | Résumé via les sous-titres récupérés avec yt-dlp, avec timestamps |
-| Pull request / merge request | `REV` (vert) | Lier la PR au thread et écrire un guide de review |
+| Pull request / merge request | `Review` (vert) | Lier la PR au thread et écrire un guide de review |
 
-Les prompts sont modifiables dans la page d'options.
+L'icône de la barre d'outils et le clic droit sur la page font la même chose. Les prompts sont modifiables dans la page d'options.
+
+## La touche
+
+- Affichée dans un Shadow DOM : les styles du site ne la touchent pas et elle ne modifie pas la page.
+- Masquée en plein écran et sur les pages non web.
+- Suit les navigations sans rechargement (GitHub, GitLab…) : passe de `Review` à `TLDR` en quittant une PR.
+- Pour la masquer sur un site : clic droit sur l'icône de l'extension → « Masquer / afficher la touche sur ce site », ou la liste des sites dans les options. Elle peut aussi être désactivée partout.
+- Le raccourci se change dans `chrome://extensions/shortcuts` (Chrome) ou `about:addons` → ⚙ → Gérer les raccourcis (Firefox) ; la touche affiche le raccourci actuel.
 
 ## Détection
 
@@ -35,7 +45,6 @@ Un seul dossier `extension/` pour tous les navigateurs (le manifest déclare `se
 - pour essayer : `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire** → `extension/manifest.json` (retiré au redémarrage de Firefox), ou `npm run start:firefox` ;
 - pour une installation durable, l'extension doit être signée par Mozilla (`npx web-ext sign`, compte addons.mozilla.org requis, possible en distribution non listée).
 
-Pense à épingler le bouton dans la barre d'outils (menu des extensions).
 Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
 `npm run build` produit un zip dans `dist/`.
@@ -44,11 +53,17 @@ Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
 - **Prompts** des trois modes ; `{url}` est remplacé par l'URL de la page, `{content}` par son contenu (sinon il est ajouté à la fin).
 - **Envoyer le contenu de la page** (activé par défaut, TLDR de page uniquement) : le texte sélectionné s'il y en a, sinon le texte principal (`<article>`, `<main>` ou `<body>`, sans navigation ni pied de page).
+- **Touche dans la page** : affichée ou non, et liste des sites où la masquer.
 - **Dépôt**, **provider**, **modèle** : facultatifs, transmis tels quels à T3 Code.
+
+## Permissions
+
+- Accès aux sites `http(s)` : afficher la touche et, au moment de l'envoi, lire le texte de la page. Rien n'est envoyé ailleurs qu'à T3 Code sur la machine.
+- `scripting`, `contextMenus`, `storage`.
 
 ## Limites
 
-- Un bouton d'extension (Chromium comme Firefox) ne peut afficher qu'une icône : le libellé passe par le badge (4 caractères max), d'où `REV` au lieu de « Review ». Le libellé complet est dans l'infobulle.
+- Firefox peut demander d'accorder l'accès aux sites séparément (`about:addons` → l'extension → Permissions) : sans lui, la touche ne s'affiche pas, mais l'icône et le raccourci fonctionnent.
 - Le prompt complet est limité à 8 000 caractères par T3 Code : au-delà, le contenu est tronqué (l'agent a toujours l'URL pour lire la suite).
 - Le contenu ne peut pas être lu sur les pages protégées du navigateur (Chrome Web Store, addons.mozilla.org…) : seule l'URL est alors envoyée.
 
