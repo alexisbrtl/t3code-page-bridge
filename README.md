@@ -30,6 +30,11 @@ Aucun composant local à installer ; T3 Code doit être installé (il enregistre
 `chrome://extensions` → mode développeur → **Charger l'extension non empaquetée** → dossier `extension/`.
 Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
+## Options
+
+- **Prompts** des trois modes ; `{url}` est remplacé par l'URL de la page (8 000 caractères max, limite de T3 Code).
+- **Dépôt**, **provider**, **modèle** : facultatifs, transmis tels quels à T3 Code.
+
 ## Limites
 
 - Un bouton d'extension Chromium ne peut afficher qu'une icône : le libellé passe par le badge (4 caractères max), d'où `REV` au lieu de « Review ». Le libellé complet est dans l'infobulle.
