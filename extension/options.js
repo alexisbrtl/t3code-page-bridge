@@ -1,21 +1,31 @@
-const DEFAULTS = {
-  promptTemplate: "Fais moi un résumé du contenu de cette page: {url}",
-  repo: "",
-  provider: "",
-  model: "",
-};
-const FIELDS = { prompt: "promptTemplate", repo: "repo", provider: "provider", model: "model" };
+import { DEFAULT_PROMPTS } from "./classify.js";
+
+const DEFAULTS = { prompts: DEFAULT_PROMPTS, repo: "", provider: "", model: "" };
+const MODES = Object.keys(DEFAULT_PROMPTS);
 const $ = (id) => document.getElementById(id);
 
-chrome.storage.sync.get(DEFAULTS).then((opts) => {
-  for (const [id, key] of Object.entries(FIELDS)) $(id).value = opts[key];
-});
+function fill(opts) {
+  for (const m of MODES) $(`prompt-${m}`).value = opts.prompts?.[m] || DEFAULT_PROMPTS[m];
+  for (const k of ["repo", "provider", "model"]) $(k).value = opts[k] ?? "";
+}
+
+function flash(msg) {
+  $("status").textContent = msg;
+  setTimeout(() => ($("status").textContent = ""), 1500);
+}
+
+chrome.storage.sync.get(DEFAULTS).then(fill);
 
 $("save").addEventListener("click", async () => {
-  const values = {};
-  for (const [id, key] of Object.entries(FIELDS)) values[key] = $(id).value.trim();
-  values.promptTemplate ||= DEFAULTS.promptTemplate;
+  const prompts = {};
+  for (const m of MODES) prompts[m] = $(`prompt-${m}`).value.trim() || DEFAULT_PROMPTS[m];
+  const values = { prompts };
+  for (const k of ["repo", "provider", "model"]) values[k] = $(k).value.trim();
   await chrome.storage.sync.set(values);
-  $("status").textContent = "Enregistré ✓";
-  setTimeout(() => ($("status").textContent = ""), 1500);
+  flash("Enregistré ✓");
+});
+
+$("reset").addEventListener("click", () => {
+  for (const m of MODES) $(`prompt-${m}`).value = DEFAULT_PROMPTS[m];
+  flash("Prompts réinitialisés (pense à enregistrer)");
 });

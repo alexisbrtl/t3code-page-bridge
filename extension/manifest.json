@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Envoyer à T3 Code",
-  "version": "0.2.0",
-  "description": "Envoie la page courante à T3 Code pour en obtenir un résumé.",
-  "permissions": ["activeTab", "contextMenus", "storage"],
-  "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Résumer cette page avec T3 Code" },
+  "version": "0.3.0",
+  "description": "TLDR d'une page ou d'une vidéo, guide de review d'une PR/MR : en un clic dans T3 Code.",
+  "permissions": ["tabs", "contextMenus", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Envoyer à T3 Code" },
   "options_page": "options.html"
 }

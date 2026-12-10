@@ -1,0 +1,6 @@
+{
+  "name": "t3code-page-bridge",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/classify.test.mjs" }
+}
