@@ -2,6 +2,8 @@
 
 Extension navigateur (Manifest V3, Chromium et Firefox) qui envoie la page courante à [T3 Code](https://github.com/pingdotgg/t3code) en un clic, avec un prompt adapté au type de page.
 
+> Extension non officielle, sans lien avec l'équipe de T3 Code.
+
 Une petite touche s'affiche en bas à droite des pages ; un clic (ou le raccourci `Alt+Shift+S`, `⌥⇧S` sur macOS) ouvre un thread T3 Code :
 
 | Page | Touche | Prompt par défaut |
@@ -72,3 +74,11 @@ Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 ```bash
 npm test
 ```
+
+## Publication
+
+Voir [PUBLISHING.md](PUBLISHING.md) (Firefox, distribution non listée).
+
+## Licence
+
+[MIT](LICENSE)

@@ -6,6 +6,8 @@
     "test": "node --test test/*.test.mjs",
     "lint:firefox": "npx -y web-ext@8 lint -s extension",
     "start:firefox": "npx -y web-ext@8 run -s extension",
-    "build": "npx -y web-ext@8 build -s extension -a dist --overwrite-dest"
-  }
+    "build": "npx -y web-ext@8 build -s extension -a dist --overwrite-dest",
+    "sign:firefox": "npx -y web-ext@8 sign -s extension -a dist --channel unlisted"
+  },
+  "license": "MIT"
 }
