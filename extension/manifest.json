@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Envoyer à T3 Code",
+  "version": "0.1.0",
+  "description": "Envoie la page courante à T3 Code pour en obtenir un résumé.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyfJKZu+cJGtEaXWyyELXjZmnwQ6TN4qHYASMxtv+zQPyoh4SAkS9BC7/zN6ExFGPvxlt5H6ZrbnCAW5JDpaNSAmMpBIKld4lLGknaSfIFx/irBh1Ky8BeYbadeSwcCAlfv2IdFnSHTzR5QnbyU8erRycio/Yh6dlYfX4I9c3ONk6j5xmN7dOS62vJZzlr0P5WAS7ztyIHWMLyTWoA8pA0sMmIG42G4REVUtkiSX+FOBoUejrzhqbD3WX8AJhBzK0cy8rH8CilhBe+4D/fwK4P4KP9L85Loj3kgKQBTlCtO+VOzM5IO+NZD2VODM1igQmeCsLTY22ZWSJbTkmzO2epQIDAQAB",
+  "permissions": ["activeTab", "nativeMessaging", "contextMenus", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Résumer cette page avec T3 Code" },
+  "options_page": "options.html"
+}

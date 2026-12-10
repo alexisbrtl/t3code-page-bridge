@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Envoyer à T3 Code — Options</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 560px; margin: 24px; }
+    label { display: block; margin-top: 16px; font-weight: 600; }
+    input, textarea { width: 100%; box-sizing: border-box; padding: 6px; font: inherit; }
+    small { color: #666; }
+    button { margin-top: 16px; padding: 6px 14px; }
+  </style>
+</head>
+<body>
+  <h1>Envoyer à T3 Code</h1>
+  <label for="project">Projet T3 Code (chemin du dossier)</label>
+  <input id="project">
+  <small>Le dossier doit être un projet T3 Code (install.sh crée et ajoute « ~/T3 Web » par défaut).</small>
+
+  <label for="prompt">Prompt</label>
+  <textarea id="prompt" rows="3"></textarea>
+  <small><code>{url}</code> est remplacé par l'URL de la page.</small>
+
+  <div><button id="save">Enregistrer</button> <span id="status"></span></div>
+  <script src="options.js"></script>
+</body>
+</html>
