@@ -2,5 +2,10 @@
   "name": "t3code-page-bridge",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test test/classify.test.mjs" }
+  "scripts": {
+    "test": "node --test test/classify.test.mjs",
+    "lint:firefox": "npx -y web-ext@8 lint -s extension",
+    "start:firefox": "npx -y web-ext@8 run -s extension",
+    "build": "npx -y web-ext@8 build -s extension -a dist --overwrite-dest"
+  }
 }

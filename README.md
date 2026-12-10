@@ -27,8 +27,18 @@ Aucun composant local à installer ; T3 Code doit être installé (il enregistre
 
 ## Installation
 
-`chrome://extensions` → mode développeur → **Charger l'extension non empaquetée** → dossier `extension/`.
+Un seul dossier `extension/` pour tous les navigateurs (le manifest déclare `service_worker` pour Chromium et `scripts` pour Firefox).
+
+**Chrome, Edge, Brave, Arc, Vivaldi** : `chrome://extensions` → mode développeur → **Charger l'extension non empaquetée** → dossier `extension/`.
+
+**Firefox (140+)** :
+- pour essayer : `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire** → `extension/manifest.json` (retiré au redémarrage de Firefox), ou `npm run start:firefox` ;
+- pour une installation durable, l'extension doit être signée par Mozilla (`npx web-ext sign`, compte addons.mozilla.org requis, possible en distribution non listée).
+
+Pense à épingler le bouton dans la barre d'outils (menu des extensions).
 Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
+
+`npm run build` produit un zip dans `dist/`.
 
 ## Options
 
@@ -37,7 +47,7 @@ Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
 ## Limites
 
-- Un bouton d'extension Chromium ne peut afficher qu'une icône : le libellé passe par le badge (4 caractères max), d'où `REV` au lieu de « Review ». Le libellé complet est dans l'infobulle.
+- Un bouton d'extension (Chromium comme Firefox) ne peut afficher qu'une icône : le libellé passe par le badge (4 caractères max), d'où `REV` au lieu de « Review ». Le libellé complet est dans l'infobulle.
 - Seule l'URL est envoyée (pas le contenu de la page).
 
 ## Tests

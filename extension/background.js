@@ -79,7 +79,13 @@ async function sendPage(tab) {
   }
 
   // Le navigateur passe le lien à T3 Code sans quitter la page courante.
-  chrome.tabs.update(tab.id, { url: link.toString() });
+  try {
+    await chrome.tabs.update(tab.id, { url: link.toString() });
+  } catch (e) {
+    // Repli si le navigateur refuse de naviguer l'onglet vers un protocole externe.
+    console.warn("tabs.update a échoué, ouverture dans un nouvel onglet", e);
+    await chrome.tabs.create({ url: link.toString(), active: false });
+  }
 }
 
 chrome.action.onClicked.addListener(sendPage);

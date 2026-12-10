@@ -1,10 +1,21 @@
 {
   "manifest_version": 3,
   "name": "Envoyer à T3 Code",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TLDR d'une page ou d'une vidéo, guide de review d'une PR/MR : en un clic dans T3 Code.",
   "permissions": ["tabs", "contextMenus", "storage"],
-  "background": { "service_worker": "background.js", "type": "module" },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
+    "type": "module"
+  },
   "action": { "default_title": "Envoyer à T3 Code" },
-  "options_page": "options.html"
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "t3code-page-bridge@alexisbrtl.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
 }
