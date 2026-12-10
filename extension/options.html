@@ -13,13 +13,20 @@
 </head>
 <body>
   <h1>Envoyer à T3 Code</h1>
-  <label for="project">Projet T3 Code (chemin du dossier)</label>
-  <input id="project">
-  <small>Le dossier doit être un projet T3 Code (install.sh crée et ajoute « ~/T3 Web » par défaut).</small>
 
   <label for="prompt">Prompt</label>
   <textarea id="prompt" rows="3"></textarea>
   <small><code>{url}</code> est remplacé par l'URL de la page.</small>
+
+  <label for="repo">Dépôt (optionnel)</label>
+  <input id="repo" placeholder="owner/repo">
+  <small>Sinon T3 Code te laisse choisir le projet.</small>
+
+  <label for="provider">Provider (optionnel)</label>
+  <input id="provider" placeholder="claude, codex…">
+
+  <label for="model">Modèle (optionnel, nécessite un provider)</label>
+  <input id="model">
 
   <div><button id="save">Enregistrer</button> <span id="status"></span></div>
   <script src="options.js"></script>
