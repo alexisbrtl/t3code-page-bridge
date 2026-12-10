@@ -1,12 +1,14 @@
 // T3 Code ouvre un nouveau thread via : t3code://new?prompt=…[&repo=…][&provider=…&model=…]
 import { classify, MODES, DEFAULT_PROMPTS } from "./classify.js";
+import { buildPrompt } from "./prompt.js";
+import { extractPageText } from "./extract.js";
 
-const MAX_PROMPT = 8000; // limite imposée par T3 Code
 const DEFAULTS = {
   prompts: DEFAULT_PROMPTS,
   repo: "",
   provider: "",
   model: "",
+  includeContent: true,
 };
 
 // --- Bouton : badge et infobulle selon la page --------------------------------
@@ -60,8 +62,16 @@ function setIcon() {
 
 // --- Envoi vers T3 Code -------------------------------------------------------
 
-function buildPrompt(template, url) {
-  return template.replaceAll("{url}", url).slice(0, MAX_PROMPT);
+// Texte de la page (ou de la sélection). null si l'injection est impossible
+// (pages protégées du navigateur, addons.mozilla.org, Chrome Web Store…).
+async function readPage(tabId) {
+  try {
+    const [res] = await chrome.scripting.executeScript({ target: { tabId }, func: extractPageText });
+    return res?.result ?? null;
+  } catch (e) {
+    console.warn("Lecture du contenu impossible, envoi de l'URL seule", e);
+    return null;
+  }
 }
 
 async function sendPage(tab) {
@@ -70,8 +80,12 @@ async function sendPage(tab) {
   const opts = await chrome.storage.sync.get(DEFAULTS);
   const template = opts.prompts?.[mode] || DEFAULT_PROMPTS[mode];
 
+  // Le contenu n'est utile que pour un TLDR de page : la vidéo passe par yt-dlp,
+  // la review par la forge.
+  const page = mode === "tldr" && opts.includeContent ? await readPage(tab.id) : null;
+
   const link = new URL("t3code://new");
-  link.searchParams.set("prompt", buildPrompt(template, tab.url));
+  link.searchParams.set("prompt", buildPrompt(template, tab.url, page));
   if (opts.repo) link.searchParams.set("repo", opts.repo);
   if (opts.provider) {
     link.searchParams.set("provider", opts.provider);

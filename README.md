@@ -1,10 +1,10 @@
 # T3 Code Page Bridge
 
-Extension navigateur (Manifest V3, Chromium) qui envoie la page courante à [T3 Code](https://github.com/pingdotgg/t3code) en un clic, avec un prompt adapté au type de page :
+Extension navigateur (Manifest V3, Chromium et Firefox) qui envoie la page courante à [T3 Code](https://github.com/pingdotgg/t3code) en un clic, avec un prompt adapté au type de page :
 
 | Page | Badge | Prompt par défaut |
 |---|---|---|
-| Page web quelconque | `TLDR` (bleu) | Résumé du contenu de la page |
+| Page web quelconque | `TLDR` (bleu) | Résumé de la page, avec son texte (ou la sélection) joint au prompt |
 | Vidéo sur un site supporté par yt-dlp | `TLDR` (rouge) | Résumé via les sous-titres récupérés avec yt-dlp, avec timestamps |
 | Pull request / merge request | `REV` (vert) | Lier la PR au thread et écrire un guide de review |
 
@@ -42,13 +42,15 @@ Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
 ## Options
 
-- **Prompts** des trois modes ; `{url}` est remplacé par l'URL de la page (8 000 caractères max, limite de T3 Code).
+- **Prompts** des trois modes ; `{url}` est remplacé par l'URL de la page, `{content}` par son contenu (sinon il est ajouté à la fin).
+- **Envoyer le contenu de la page** (activé par défaut, TLDR de page uniquement) : le texte sélectionné s'il y en a, sinon le texte principal (`<article>`, `<main>` ou `<body>`, sans navigation ni pied de page).
 - **Dépôt**, **provider**, **modèle** : facultatifs, transmis tels quels à T3 Code.
 
 ## Limites
 
 - Un bouton d'extension (Chromium comme Firefox) ne peut afficher qu'une icône : le libellé passe par le badge (4 caractères max), d'où `REV` au lieu de « Review ». Le libellé complet est dans l'infobulle.
-- Seule l'URL est envoyée (pas le contenu de la page).
+- Le prompt complet est limité à 8 000 caractères par T3 Code : au-delà, le contenu est tronqué (l'agent a toujours l'URL pour lire la suite).
+- Le contenu ne peut pas être lu sur les pages protégées du navigateur (Chrome Web Store, addons.mozilla.org…) : seule l'URL est alors envoyée.
 
 ## Tests
 
