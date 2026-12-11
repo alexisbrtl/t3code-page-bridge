@@ -53,7 +53,7 @@ Un seul dossier `extension/` pour tous les navigateurs (le manifest déclare `se
 
 **Firefox (140+)** :
 - pour essayer : `about:debugging#/runtime/this-firefox` → **Charger un module complémentaire temporaire** → `extension/manifest.json` (retiré au redémarrage de Firefox), ou `npm run start:firefox` ;
-- pour une installation durable, l'extension doit être signée par Mozilla (`npx web-ext sign`, compte addons.mozilla.org requis, possible en distribution non listée).
+- pour une installation durable : téléchargez le `.xpi` signé par Mozilla depuis la [dernière release](https://github.com/alexisbrtl/t3code-page-bridge/releases/latest), puis glissez-le sur une fenêtre Firefox (ou `about:addons` → ⚙ → **Installer un module depuis un fichier…**). Autorisez ensuite l'accès à tous les sites dans les permissions de l'extension pour que la touche apparaisse.
 
 Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 
@@ -82,10 +82,6 @@ Au premier envoi, le navigateur demande l'autorisation d'ouvrir T3 Code.
 ```bash
 npm test
 ```
-
-## Publication
-
-Voir [PUBLISHING.md](PUBLISHING.md) (Firefox, distribution non listée).
 
 ## Licence
 
