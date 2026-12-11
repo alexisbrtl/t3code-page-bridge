@@ -2,3 +2,4 @@
 *.pem
 dist/
 .web-extension-id
+.amo-upload-uuid
