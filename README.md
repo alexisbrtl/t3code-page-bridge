@@ -14,6 +14,14 @@ Une petite touche s'affiche en bas à droite des pages ; un clic (ou le raccourc
 
 L'icône de la barre d'outils et le clic droit sur la page font la même chose. Les prompts sont modifiables dans la page d'options.
 
+## Captures
+
+| | |
+|---|---|
+| ![TLDR d'une page](docs/screenshots/1-tldr.png) | ![TLDR d'une vidéo](docs/screenshots/2-video.png) |
+| ![Review d'une PR](docs/screenshots/3-review.png) | ![Envoi confirmé](docs/screenshots/4-sent.png) |
+| ![Options](docs/screenshots/5-options.png) | |
+
 ## La touche
 
 - Affichée dans un Shadow DOM : les styles du site ne la touchent pas et elle ne modifie pas la page.
