@@ -9,7 +9,7 @@ const DEFAULTS = {
   provider: "",
   model: "",
   includeContent: true,
-  showKey: true, // touche affichée dans les pages
+  showKey: false, // touche dans les pages (optionnelle : l'icône de la barre suffit)
   hiddenSites: [], // hôtes où la touche est masquée
 };
 const COMMAND = "send-page";
@@ -49,14 +49,38 @@ async function stateFor(url, opts, shortcut) {
   return { visible, mode, ...MODES[mode], shortcut };
 }
 
+// --- Icône de la barre d'outils ---------------------------------------------
+
+// tldr / video / review selon la page, icon (neutre) sinon ; sent / failed après un envoi.
+const iconPath = (name) => ({ 16: `icons/${name}-16.png`, 32: `icons/${name}-32.png` });
+const FEEDBACK_MS = 1500;
+const feedback = new Map(); // tabId → minuterie du retour visuel en cours
+
 function updateToolbar(tab, mode = classify(tab.url)) {
+  if (feedback.has(tab.id)) return; // le retour d'envoi garde l'icône jusqu'à la fin
   if (mode) {
     chrome.action.enable(tab.id);
+    chrome.action.setIcon({ tabId: tab.id, path: iconPath(mode) }).catch(() => {});
     chrome.action.setTitle({ tabId: tab.id, title: MODES[mode].title });
   } else {
     chrome.action.disable(tab.id);
+    chrome.action.setIcon({ tabId: tab.id, path: iconPath("icon") }).catch(() => {});
     chrome.action.setTitle({ tabId: tab.id, title: "Page non prise en charge" });
   }
+}
+
+function flashToolbar(tabId, ok) {
+  clearTimeout(feedback.get(tabId));
+  chrome.action.setIcon({ tabId, path: iconPath(ok ? "sent" : "failed") }).catch(() => {});
+  chrome.action.setTitle({ tabId, title: ok ? "Envoyé à T3 Code" : "Échec de l'envoi à T3 Code" });
+  feedback.set(
+    tabId,
+    setTimeout(async () => {
+      feedback.delete(tabId);
+      const tab = await chrome.tabs.get(tabId).catch(() => null);
+      if (tab) updateToolbar(tab);
+    }, FEEDBACK_MS),
+  );
 }
 
 async function pushState(tab, opts, shortcut) {
@@ -135,6 +159,7 @@ async function sendPage(tab) {
 async function trigger(tab) {
   if (!tab) return;
   const ok = await sendPage(tab);
+  flashToolbar(tab.id, ok);
   chrome.tabs.sendMessage(tab.id, { type: "t3:sent", ok }).catch(() => {});
 }
 
@@ -146,7 +171,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true; // réponse asynchrone
   }
   if (msg?.type === "t3:send") {
-    sendPage(tab).then((ok) => sendResponse({ ok }));
+    sendPage(tab).then((ok) => {
+      flashToolbar(tab.id, ok);
+      sendResponse({ ok });
+    });
     return true;
   }
 });

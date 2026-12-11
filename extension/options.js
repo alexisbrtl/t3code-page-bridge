@@ -6,7 +6,7 @@ const DEFAULTS = {
   provider: "",
   model: "",
   includeContent: true,
-  showKey: true,
+  showKey: false,
   hiddenSites: [],
 };
 const MODES = Object.keys(DEFAULT_PROMPTS);
@@ -16,7 +16,7 @@ function fill(opts) {
   for (const m of MODES) $(`prompt-${m}`).value = opts.prompts?.[m] || DEFAULT_PROMPTS[m];
   for (const k of ["repo", "provider", "model"]) $(k).value = opts[k] ?? "";
   $("includeContent").checked = opts.includeContent !== false;
-  $("showKey").checked = opts.showKey !== false;
+  $("showKey").checked = opts.showKey === true;
   $("hiddenSites").value = (opts.hiddenSites ?? []).join("\n");
 }
 

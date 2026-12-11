@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Envoyer à T3 Code",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "TLDR d'une page ou d'une vidéo, guide de review d'une PR/MR : en un clic dans T3 Code. Extension non officielle.",
   "homepage_url": "https://github.com/alexisbrtl/t3code-page-bridge",
   "icons": {
